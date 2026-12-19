@@ -6,10 +6,13 @@ namespace YMH219_Chatbot;
 
 public class ChatServisi
 {
+    private const string BaglantiHatasi = "Ollama'ya bağlanılamadı. Ollama'nın bu bilgisayarda açık olduğundan emin olup tekrar deneyin.";
+
     private HttpClient istemci;
     private List<Mesaj> gecmis = new List<Mesaj>();
 
-    public string Model { get; set; } = "gemma4:e4b-it-qat";
+    public string Model { get; set; } = "";
+    public string SistemTalimati { get; set; } = "";
 
     public IReadOnlyList<Mesaj> Gecmis
     {
@@ -24,10 +27,47 @@ public class ChatServisi
         istemci.Timeout = TimeSpan.FromMinutes(5);
     }
 
+    public async Task<List<string>> ModelleriGetirAsync()
+    {
+        try
+        {
+            string json = await istemci.GetStringAsync("api/tags");
+            OllamaModelListesi? liste = JsonSerializer.Deserialize<OllamaModelListesi>(json);
+
+            List<string> adlar = new List<string>();
+            if (liste != null)
+            {
+                foreach (OllamaModel model in liste.Modeller)
+                {
+                    adlar.Add(model.Ad);
+                }
+            }
+            return adlar;
+        }
+        catch (HttpRequestException)
+        {
+            throw new ChatHatasi(BaglantiHatasi);
+        }
+        catch (TaskCanceledException)
+        {
+            throw new ChatHatasi(BaglantiHatasi);
+        }
+        catch (JsonException)
+        {
+            throw new ChatHatasi("Ollama'dan gelen model listesi okunamadı.");
+        }
+    }
+
     public async Task<string> MesajGonderAsync(string metin)
     {
         OllamaIstek istek = new OllamaIstek();
         istek.Model = Model;
+
+        // Talimat geçmişe yazılmıyor, rol konuşmanın ortasında da değiştirilebilsin
+        if (SistemTalimati != "")
+        {
+            istek.Mesajlar.Add(new Mesaj("system", SistemTalimati));
+        }
 
         // Model önceki mesajları kendisi hatırlamıyor, her istekte bütün konuşma gönderiliyor
         Mesaj soru = new Mesaj("user", metin);
@@ -75,7 +115,7 @@ public class ChatServisi
         }
         catch (HttpRequestException)
         {
-            throw new ChatHatasi("Ollama'ya bağlanılamadı. Ollama'nın bu bilgisayarda açık olduğundan emin olup tekrar deneyin.");
+            throw new ChatHatasi(BaglantiHatasi);
         }
         catch (TaskCanceledException)
         {

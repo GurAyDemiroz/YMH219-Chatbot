@@ -33,6 +33,11 @@ partial class Form1
         btnGonder = new Button();
         statusStrip1 = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
+        lblModel = new Label();
+        cmbModel = new ComboBox();
+        btnYenile = new Button();
+        lblRol = new Label();
+        cmbRol = new ComboBox();
         statusStrip1.SuspendLayout();
         SuspendLayout();
         //
@@ -40,26 +45,26 @@ partial class Form1
         //
         rtbSohbet.BackColor = Color.White;
         rtbSohbet.Font = new Font("Segoe UI", 10F);
-        rtbSohbet.Location = new Point(12, 12);
+        rtbSohbet.Location = new Point(12, 52);
         rtbSohbet.Name = "rtbSohbet";
         rtbSohbet.ReadOnly = true;
-        rtbSohbet.Size = new Size(736, 420);
-        rtbSohbet.TabIndex = 2;
+        rtbSohbet.Size = new Size(836, 420);
+        rtbSohbet.TabIndex = 7;
         rtbSohbet.TabStop = false;
         rtbSohbet.Text = "";
         //
         // txtMesaj
         //
         txtMesaj.Font = new Font("Segoe UI", 10F);
-        txtMesaj.Location = new Point(12, 444);
+        txtMesaj.Location = new Point(12, 484);
         txtMesaj.Name = "txtMesaj";
         txtMesaj.PlaceholderText = "Mesajınızı yazın...";
-        txtMesaj.Size = new Size(610, 30);
+        txtMesaj.Size = new Size(710, 30);
         txtMesaj.TabIndex = 0;
         //
         // btnGonder
         //
-        btnGonder.Location = new Point(634, 442);
+        btnGonder.Location = new Point(734, 482);
         btnGonder.Name = "btnGonder";
         btnGonder.Size = new Size(114, 34);
         btnGonder.TabIndex = 1;
@@ -71,11 +76,11 @@ partial class Form1
         //
         statusStrip1.ImageScalingSize = new Size(20, 20);
         statusStrip1.Items.AddRange(new ToolStripItem[] { lblDurum });
-        statusStrip1.Location = new Point(0, 488);
+        statusStrip1.Location = new Point(0, 528);
         statusStrip1.Name = "statusStrip1";
-        statusStrip1.Size = new Size(760, 26);
+        statusStrip1.Size = new Size(860, 26);
         statusStrip1.SizingGrip = false;
-        statusStrip1.TabIndex = 3;
+        statusStrip1.TabIndex = 8;
         statusStrip1.Text = "statusStrip1";
         //
         // lblDurum
@@ -84,21 +89,73 @@ partial class Form1
         lblDurum.Size = new Size(46, 20);
         lblDurum.Text = "Hazır";
         //
+        // lblModel
+        //
+        lblModel.AutoSize = true;
+        lblModel.Location = new Point(12, 16);
+        lblModel.Name = "lblModel";
+        lblModel.Size = new Size(55, 20);
+        lblModel.TabIndex = 9;
+        lblModel.Text = "Model:";
+        //
+        // cmbModel
+        //
+        cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbModel.Location = new Point(70, 12);
+        cmbModel.Name = "cmbModel";
+        cmbModel.Size = new Size(190, 28);
+        cmbModel.TabIndex = 2;
+        cmbModel.SelectedIndexChanged += cmbModel_SelectedIndexChanged;
+        //
+        // btnYenile
+        //
+        btnYenile.Location = new Point(266, 11);
+        btnYenile.Name = "btnYenile";
+        btnYenile.Size = new Size(74, 30);
+        btnYenile.TabIndex = 3;
+        btnYenile.Text = "Yenile";
+        btnYenile.UseVisualStyleBackColor = true;
+        btnYenile.Click += btnYenile_Click;
+        //
+        // lblRol
+        //
+        lblRol.AutoSize = true;
+        lblRol.Location = new Point(360, 16);
+        lblRol.Name = "lblRol";
+        lblRol.Size = new Size(34, 20);
+        lblRol.TabIndex = 10;
+        lblRol.Text = "Rol:";
+        //
+        // cmbRol
+        //
+        cmbRol.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbRol.Location = new Point(398, 12);
+        cmbRol.Name = "cmbRol";
+        cmbRol.Size = new Size(170, 28);
+        cmbRol.TabIndex = 4;
+        cmbRol.SelectedIndexChanged += cmbRol_SelectedIndexChanged;
+        //
         // Form1
         //
         AcceptButton = btnGonder;
         AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(760, 514);
+        ClientSize = new Size(860, 554);
         Controls.Add(statusStrip1);
         Controls.Add(btnGonder);
         Controls.Add(txtMesaj);
         Controls.Add(rtbSohbet);
+        Controls.Add(cmbRol);
+        Controls.Add(lblRol);
+        Controls.Add(btnYenile);
+        Controls.Add(cmbModel);
+        Controls.Add(lblModel);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Name = "Form1";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "YMH219 Chatbot";
+        Load += Form1_Load;
         statusStrip1.ResumeLayout(false);
         statusStrip1.PerformLayout();
         ResumeLayout(false);
@@ -112,4 +169,9 @@ partial class Form1
     private Button btnGonder;
     private StatusStrip statusStrip1;
     private ToolStripStatusLabel lblDurum;
+    private Label lblModel;
+    private ComboBox cmbModel;
+    private Button btnYenile;
+    private Label lblRol;
+    private ComboBox cmbRol;
 }

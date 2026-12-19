@@ -9,6 +9,75 @@ public partial class Form1 : Form
         InitializeComponent();
     }
 
+    private async void Form1_Load(object sender, EventArgs e)
+    {
+        string ortak = " Türkçe ve kısa yanıt ver. Düz metin yaz; yıldız, kare gibi Markdown işaretleri kullanma.";
+        cmbRol.Items.Add(new BotRolu("Genel asistan", "Yardımsever bir sohbet asistanısın." + ortak));
+        cmbRol.Items.Add(new BotRolu("Ders asistanı", "Nesne Tabanlı Programlama dersinin asistanısın. Soruları C# örnekleriyle, yeni öğrenen bir öğrenciye anlatır gibi açıkla." + ortak));
+        cmbRol.Items.Add(new BotRolu("İngilizce öğretmeni", "İngilizce öğretmenisin. Öğrencinin İngilizce cümlelerindeki hataları düzelt ve nedenini Türkçe açıkla." + ortak));
+        cmbRol.SelectedIndex = 0;
+
+        // Ollama kapalıysa açılışta pencere çıkmasın, durum çubuğunda yazması yeterli
+        try
+        {
+            await ModelleriYukleAsync();
+        }
+        catch (ChatHatasi)
+        {
+            lblDurum.Text = "Ollama'ya bağlanılamadı. Ollama'yı açıp Yenile düğmesine basın.";
+        }
+    }
+
+    private async Task ModelleriYukleAsync()
+    {
+        string secili = cmbModel.Text;
+        List<string> modeller = await servis.ModelleriGetirAsync();
+
+        cmbModel.Items.Clear();
+        foreach (string model in modeller)
+        {
+            cmbModel.Items.Add(model);
+        }
+
+        if (modeller.Count == 0)
+        {
+            lblDurum.Text = "Ollama'da yüklü model yok";
+            return;
+        }
+        // Önceki seçim hâlâ listedeyse korunsun
+        cmbModel.SelectedIndex = Math.Max(0, modeller.IndexOf(secili));
+        lblDurum.Text = "Hazır";
+    }
+
+    private async void btnYenile_Click(object sender, EventArgs e)
+    {
+        btnYenile.Enabled = false;
+        try
+        {
+            await ModelleriYukleAsync();
+        }
+        catch (ChatHatasi ex)
+        {
+            lblDurum.Text = "Model listesi alınamadı";
+            MessageBox.Show(ex.Message, "Bağlantı hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            btnYenile.Enabled = true;
+        }
+    }
+
+    private void cmbModel_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        servis.Model = cmbModel.Text;
+    }
+
+    private void cmbRol_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        BotRolu rol = (BotRolu)cmbRol.SelectedItem!;
+        servis.SistemTalimati = rol.Talimat;
+    }
+
     private async void btnGonder_Click(object sender, EventArgs e)
     {
         string metin = txtMesaj.Text.Trim();
@@ -22,11 +91,20 @@ public partial class Form1 : Form
         SohbeteYaz("Siz", metin, Color.RoyalBlue);
         txtMesaj.Clear();
 
-        // Yanıt gelmeden ikinci mesaj gönderilmesin
-        btnGonder.Enabled = false;
-        lblDurum.Text = "Bot yazıyor...";
+        Mesgul(true);
         try
         {
+            // Uygulama Ollama'dan önce açıldıysa model listesi boş kalmış olabilir
+            if (cmbModel.Items.Count == 0)
+            {
+                await ModelleriYukleAsync();
+            }
+            if (cmbModel.Items.Count == 0)
+            {
+                throw new ChatHatasi("Ollama'da yüklü model yok. Komut satırında şunu çalıştırın:\n\nollama pull gemma4:e4b-it-qat");
+            }
+
+            lblDurum.Text = "Bot yazıyor...";
             string yanit = await servis.MesajGonderAsync(metin);
             SohbeteYaz("Bot", yanit, Color.SeaGreen);
             lblDurum.Text = "Hazır";
@@ -41,9 +119,18 @@ public partial class Form1 : Form
         }
         finally
         {
-            btnGonder.Enabled = true;
+            Mesgul(false);
             txtMesaj.Focus();
         }
+    }
+
+    // Yanıt beklenirken ikinci mesaj gönderilmesin, model ve rol değişmesin
+    private void Mesgul(bool mesgul)
+    {
+        btnGonder.Enabled = !mesgul;
+        btnYenile.Enabled = !mesgul;
+        cmbModel.Enabled = !mesgul;
+        cmbRol.Enabled = !mesgul;
     }
 
     private void YanitAlinamadi(string metin, string hata)
