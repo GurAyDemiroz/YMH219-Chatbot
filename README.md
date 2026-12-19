@@ -54,16 +54,12 @@ Ayrıntılar:
 - Üç hazır rol var: Genel asistan, Ders asistanı, İngilizce öğretmeni. Seçilen rolün talimatı isteğe `system` mesajı olarak eklenir
 - Temizle düğmesi onay sorup konuşmayı siler, bot önceki mesajları unutur
 - Kaydet düğmesi konuşmayı JSON dosyasına yazar; Aç düğmesi dosyayı geri yükler ve konuşma kaldığı yerden devam eder
-- Yanıt beklenirken
-
-
- Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
+- Yanıt beklenirken Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
 - Hatalar `ChatHatasi` sınıfıyla forma taşınır ve mesaj kutusunda gösterilir, uygulama kapanmaz:
   - Ollama kapalıysa: "Ollama'ya bağlanılamadı. Ollama'nın bu bilgisayarda açık olduğundan emin olup tekrar deneyin."
   - model yüklü değilse modeli indirecek `ollama pull` komutu
   - model 5 dakikada yanıt vermezse zaman aşımı mesajı
 - Yanıtsız kalan mesaj geçmişe yazılmaz, yazı kutusuna geri döner; hata giderilince Gönder'e basmak yeterli
-
 
 ## Ekran Görüntüleri
 
@@ -86,7 +82,6 @@ Ollama kapalıyken mesaj gönderince:
 - Bot kod yazınca metinde ``` işaretleri görünebiliyor.
 
 ## Öğrenci
-
 
 - Ad Soyad: Güray Demiröz
 - Öğrenci No: 235541101
