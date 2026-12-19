@@ -14,22 +14,38 @@ Model olarak yerel Ollama seçildi: ücretsiz, API anahtarı gerektirmiyor ve me
 ## Kurulum ve Çalıştırma
 
 1. Ollama'yı kurun: https://ollama.com/download
-2. Depoyu indirin:
+2. Komut satırında modeli indirin (yaklaşık 6 GB):
+   ```
+   ollama pull gemma4:e4b-it-qat
+   ```
+3. Depoyu indirin:
    ```
    git clone https://github.com/GurAyDemiroz/YMH219-Chatbot.git
    ```
-3. `YMH219-Chatbot.slnx` dosyasını Visual Studio ile açın (.NET 10 SDK gerekli).
-4. F5 ile çalıştırın. Komut satırından çalıştırmak için `dotnet run --project YMH219-Chatbot` yazmanız yeterli.
+4. `YMH219-Chatbot.slnx` dosyasını Visual Studio ile açın (.NET 10 SDK gerekli).
+5. F5 ile çalıştırın. Komut satırından çalıştırmak için `dotnet run --project YMH219-Chatbot` yazmanız yeterli.
+
+## Proje Yapısı
+
+- `ChatServisi.cs`: Ollama'ya istek atan ve cevabı okuyan sınıf (`MesajGonderAsync`)
+- `Mesaj.cs`: konuşmadaki bir mesaj (rol ve içerik)
+- `OllamaIstek.cs`, `OllamaCevap.cs`: API'ye giden ve API'den gelen JSON'un C# karşılığı
+- `Form1.cs`: form olayları
 
 ## Özellikler
 
 Geliştirme devam ediyor. Föydeki asgari gereksinimler:
 
-- [ ] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
+- [x] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
 - [ ] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
-- [ ] Yerel bir model (Ollama) kullanılacak
+- [x] Yerel bir model (Ollama) kullanılacak
 - [ ] Servise erişilemediğinde anlaşılır bir hata mesajı gösterilecek, uygulama çökmeyecek
-- [ ] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`) olacak
+- [x] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`) olacak
+
+Ayrıntılar:
+
+- `ChatServisi.MesajGonderAsync` Ollama'nın `/api/chat` adresine `HttpClient` ile POST isteği atar, gövdeyi ve cevabı `System.Text.Json` ile çevirir
+- Yanıt beklenirken Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
 
 ## Öğrenci
 

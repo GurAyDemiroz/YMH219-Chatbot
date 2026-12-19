@@ -65,6 +65,7 @@ partial class Form1
         btnGonder.TabIndex = 1;
         btnGonder.Text = "Gönder";
         btnGonder.UseVisualStyleBackColor = true;
+        btnGonder.Click += btnGonder_Click;
         //
         // statusStrip1
         //
