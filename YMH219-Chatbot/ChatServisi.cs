@@ -6,6 +6,7 @@ namespace YMH219_Chatbot;
 public class ChatServisi
 {
     private HttpClient istemci;
+    private List<Mesaj> gecmis = new List<Mesaj>();
 
     public string Model { get; set; } = "gemma4:e4b-it-qat";
 
@@ -21,7 +22,11 @@ public class ChatServisi
     {
         OllamaIstek istek = new OllamaIstek();
         istek.Model = Model;
-        istek.Mesajlar.Add(new Mesaj("user", metin));
+
+        // Model önceki mesajları kendisi hatırlamıyor, her istekte bütün konuşma gönderiliyor
+        Mesaj soru = new Mesaj("user", metin);
+        istek.Mesajlar.AddRange(gecmis);
+        istek.Mesajlar.Add(soru);
 
         string json = JsonSerializer.Serialize(istek);
         StringContent govde = new StringContent(json, Encoding.UTF8, "application/json");
@@ -35,6 +40,11 @@ public class ChatServisi
         {
             throw new Exception("Modelden beklenmeyen bir yanıt geldi.");
         }
-        return cevap.Mesaj.Icerik.Trim();
+
+        // Yanıt alınamazsa soru da geçmişe girmesin diye ikisi birlikte ekleniyor
+        Mesaj botMesaji = new Mesaj("assistant", cevap.Mesaj.Icerik.Trim());
+        gecmis.Add(soru);
+        gecmis.Add(botMesaji);
+        return botMesaji.Icerik;
     }
 }

@@ -37,7 +37,7 @@ Model olarak yerel Ollama seçildi: ücretsiz, API anahtarı gerektirmiyor ve me
 Geliştirme devam ediyor. Föydeki asgari gereksinimler:
 
 - [x] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
-- [ ] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
+- [x] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
 - [x] Yerel bir model (Ollama) kullanılacak
 - [ ] Servise erişilemediğinde anlaşılır bir hata mesajı gösterilecek, uygulama çökmeyecek
 - [x] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`) olacak
@@ -45,7 +45,9 @@ Geliştirme devam ediyor. Föydeki asgari gereksinimler:
 Ayrıntılar:
 
 - `ChatServisi.MesajGonderAsync` Ollama'nın `/api/chat` adresine `HttpClient` ile POST isteği atar, gövdeyi ve cevabı `System.Text.Json` ile çevirir
-- Yanıt beklenirken Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
+- Konuşma geçmişi `List<Mesaj>` içinde tutulur ve her istekte modele yeniden gönderilir, bot önceki mesajları bu sayede hatırlar
+- Yanıt beklenirken
+ Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
 
 ## Öğrenci
 
