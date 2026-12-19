@@ -1,6 +1,6 @@
 # YMH219 - Chatbot (Ollama ile Sohbet Botu)
 
-Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi. Bilgisayarda yerel çalışan Ollama üzerinden bir büyük dil modeline (LLM) bağlanan, konuşma geçmişini tutarak önceki mesajların bağlamını koruyan bir Windows Forms sohbet uygulaması geliştirilecek.
+Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi. Bilgisayarda yerel çalışan Ollama üzerinden bir büyük dil modeline (LLM) bağlanan, konuşma geçmişini tutarak önceki mesajların bağlamını koruyan bir Windows Forms sohbet uygulaması.
 
 ## Kullanılan Teknolojiler
 
@@ -38,11 +38,13 @@ Model olarak yerel Ollama seçildi: ücretsiz, API anahtarı gerektirmiyor ve me
 
 Föydeki asgari gereksinimler:
 
-- [x] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
-- [x] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
-- [x] Yerel bir model (Ollama) kullanılacak
-- [x] Servise erişilemediğinde anlaşılır bir hata mesajı gösterilecek, uygulama çökmeyecek
-- [x] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`) olacak
+- [x] Kullanıcı mesaj yazıp gönderebiliyor, botun yanıtı arayüzde görünüyor
+- [x] Konuşma geçmişi tutuluyor, bot önceki mesajların bağlamını koruyor
+- [x] Yerel bir model (Ollama) kullanılıyor
+- [x] Servise erişilemediğinde anlaşılır bir hata mesajı gösteriliyor, uygulama çökmüyor
+- [x] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`)
+
+İsteğe bağlı geliştirmelerden bota rol verme, model seçme, geçmişi temizleme ve sohbeti dosyaya kaydetme/okuma yapıldı.
 
 Ayrıntılar:
 
@@ -63,7 +65,28 @@ Ayrıntılar:
 - Yanıtsız kalan mesaj geçmişe yazılmaz, yazı kutusuna geri döner; hata giderilince Gönder'e basmak yeterli
 
 
+## Ekran Görüntüleri
+
+Kaydedilen sohbet dosyadan açılıp devam edildi, bot önceki mesajları hatırlıyor:
+
+![Sohbet](ekran-goruntuleri/sohbet.png)
+
+İngilizce öğretmeni rolü seçiliyken:
+
+![Rol seçimi](ekran-goruntuleri/rol.png)
+
+Ollama kapalıyken mesaj gönderince:
+
+![Bağlantı hatası](ekran-goruntuleri/baglanti-hatasi.png)
+
+## Bilinen Sınırlamalar
+
+- Yanıt hızı bilgisayara bağlı. Ekran kartı olmayan bir sanal makinede ilk yanıt 2 dakika sürdü, sonrakiler daha kısa.
+- Yanıt tamamlanınca tek seferde geliyor, kelime kelime yazılmıyor.
+- Bot kod yazınca metinde ``` işaretleri görünebiliyor.
+
 ## Öğrenci
+
 
 - Ad Soyad: Güray Demiröz
 - Öğrenci No: 235541101
