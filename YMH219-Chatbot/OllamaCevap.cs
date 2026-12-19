@@ -7,4 +7,8 @@ public class OllamaCevap
 {
     [JsonPropertyName("message")]
     public Mesaj? Mesaj { get; set; }
+
+    // Yalnız hata olduğunda dolu geliyor, örnek: {"error":"model 'abc' not found"}
+    [JsonPropertyName("error")]
+    public string? Hata { get; set; }
 }

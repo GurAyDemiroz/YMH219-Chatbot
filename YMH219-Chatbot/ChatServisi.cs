@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using System.Text.Json;
 
@@ -9,6 +10,11 @@ public class ChatServisi
     private List<Mesaj> gecmis = new List<Mesaj>();
 
     public string Model { get; set; } = "gemma4:e4b-it-qat";
+
+    public IReadOnlyList<Mesaj> Gecmis
+    {
+        get { return gecmis; }
+    }
 
     public ChatServisi()
     {
@@ -28,17 +34,10 @@ public class ChatServisi
         istek.Mesajlar.AddRange(gecmis);
         istek.Mesajlar.Add(soru);
 
-        string json = JsonSerializer.Serialize(istek);
-        StringContent govde = new StringContent(json, Encoding.UTF8, "application/json");
-
-        HttpResponseMessage yanit = await istemci.PostAsync("api/chat", govde);
-        yanit.EnsureSuccessStatusCode();
-
-        string yanitJson = await yanit.Content.ReadAsStringAsync();
-        OllamaCevap? cevap = JsonSerializer.Deserialize<OllamaCevap>(yanitJson);
-        if (cevap == null || cevap.Mesaj == null)
+        OllamaCevap cevap = await IstekGonderAsync(istek);
+        if (cevap.Mesaj == null || string.IsNullOrWhiteSpace(cevap.Mesaj.Icerik))
         {
-            throw new Exception("Modelden beklenmeyen bir yanıt geldi.");
+            throw new ChatHatasi("Model boş bir yanıt gönderdi. Mesajı tekrar göndermeyi deneyin.");
         }
 
         // Yanıt alınamazsa soru da geçmişe girmesin diye ikisi birlikte ekleniyor
@@ -46,5 +45,45 @@ public class ChatServisi
         gecmis.Add(soru);
         gecmis.Add(botMesaji);
         return botMesaji.Icerik;
+    }
+
+    private async Task<OllamaCevap> IstekGonderAsync(OllamaIstek istek)
+    {
+        string json = JsonSerializer.Serialize(istek);
+        StringContent govde = new StringContent(json, Encoding.UTF8, "application/json");
+
+        try
+        {
+            HttpResponseMessage yanit = await istemci.PostAsync("api/chat", govde);
+            string yanitJson = await yanit.Content.ReadAsStringAsync();
+
+            if (yanit.StatusCode == HttpStatusCode.NotFound)
+            {
+                throw new ChatHatasi(istek.Model + " modeli bu bilgisayarda yüklü değil. Komut satırında şunu çalıştırın:\n\nollama pull " + istek.Model);
+            }
+
+            OllamaCevap? cevap = JsonSerializer.Deserialize<OllamaCevap>(yanitJson);
+            if (cevap == null)
+            {
+                throw new ChatHatasi("Ollama'dan beklenmeyen bir cevap geldi.");
+            }
+            if (!yanit.IsSuccessStatusCode || cevap.Hata != null)
+            {
+                throw new ChatHatasi("Ollama isteği yerine getiremedi (HTTP " + (int)yanit.StatusCode + "): " + cevap.Hata);
+            }
+            return cevap;
+        }
+        catch (HttpRequestException)
+        {
+            throw new ChatHatasi("Ollama'ya bağlanılamadı. Ollama'nın bu bilgisayarda açık olduğundan emin olup tekrar deneyin.");
+        }
+        catch (TaskCanceledException)
+        {
+            throw new ChatHatasi("Model 5 dakika içinde yanıt vermedi. Daha kısa bir mesaj ya da daha küçük bir model deneyin.");
+        }
+        catch (JsonException)
+        {
+            throw new ChatHatasi("Ollama'dan gelen cevap okunamadı.");
+        }
     }
 }

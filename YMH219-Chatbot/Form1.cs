@@ -14,6 +14,8 @@ public partial class Form1 : Form
         string metin = txtMesaj.Text.Trim();
         if (metin == "")
         {
+            lblDurum.Text = "Önce bir mesaj yazın";
+            txtMesaj.Clear();
             return;
         }
 
@@ -29,15 +31,48 @@ public partial class Form1 : Form
             SohbeteYaz("Bot", yanit, Color.SeaGreen);
             lblDurum.Text = "Hazır";
         }
+        catch (ChatHatasi ex)
+        {
+            YanitAlinamadi(metin, ex.Message);
+        }
         catch (Exception ex)
         {
-            lblDurum.Text = "Yanıt alınamadı";
-            MessageBox.Show("Yanıt alınamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            YanitAlinamadi(metin, "Beklenmeyen bir hata oluştu: " + ex.Message);
         }
         finally
         {
             btnGonder.Enabled = true;
             txtMesaj.Focus();
+        }
+    }
+
+    private void YanitAlinamadi(string metin, string hata)
+    {
+        lblDurum.Text = "Yanıt alınamadı";
+
+        // Yanıtsız kalan mesaj ekrandan kalkıp yazı kutusuna dönüyor, yeniden yazmak gerekmesin
+        SohbetiGoster();
+        if (txtMesaj.Text == "")
+        {
+            txtMesaj.Text = metin;
+            txtMesaj.SelectionStart = metin.Length;
+        }
+        MessageBox.Show(hata, "Yanıt alınamadı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    private void SohbetiGoster()
+    {
+        rtbSohbet.Clear();
+        foreach (Mesaj mesaj in servis.Gecmis)
+        {
+            if (mesaj.Rol == "user")
+            {
+                SohbeteYaz("Siz", mesaj.Icerik, Color.RoyalBlue);
+            }
+            else
+            {
+                SohbeteYaz("Bot", mesaj.Icerik, Color.SeaGreen);
+            }
         }
     }
 

@@ -30,6 +30,7 @@ Model olarak yerel Ollama seçildi: ücretsiz, API anahtarı gerektirmiyor ve me
 - `ChatServisi.cs`: Ollama'ya istek atan ve cevabı okuyan sınıf (`MesajGonderAsync`)
 - `Mesaj.cs`: konuşmadaki bir mesaj (rol ve içerik)
 - `OllamaIstek.cs`, `OllamaCevap.cs`: API'ye giden ve API'den gelen JSON'un C# karşılığı
+- `ChatHatasi.cs`: kullanıcıya gösterilecek hata mesajını taşıyan istisna sınıfı
 - `Form1.cs`: form olayları
 
 ## Özellikler
@@ -39,7 +40,7 @@ Geliştirme devam ediyor. Föydeki asgari gereksinimler:
 - [x] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
 - [x] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
 - [x] Yerel bir model (Ollama) kullanılacak
-- [ ] Servise erişilemediğinde anlaşılır bir hata mesajı gösterilecek, uygulama çökmeyecek
+- [x] Servise erişilemediğinde anlaşılır bir hata mesajı gösterilecek, uygulama çökmeyecek
 - [x] Sohbet mantığı ayrı bir servis sınıfında (`ChatServisi`) olacak
 
 Ayrıntılar:
@@ -48,6 +49,12 @@ Ayrıntılar:
 - Konuşma geçmişi `List<Mesaj>` içinde tutulur ve her istekte modele yeniden gönderilir, bot önceki mesajları bu sayede hatırlar
 - Yanıt beklenirken
  Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
+- Hatalar `ChatHatasi` sınıfıyla forma taşınır ve mesaj kutusunda gösterilir, uygulama kapanmaz:
+  - Ollama kapalıysa: "Ollama'ya bağlanılamadı. Ollama'nın bu bilgisayarda açık olduğundan emin olup tekrar deneyin."
+  - model yüklü değilse modeli indirecek `ollama pull` komutu
+  - model 5 dakikada yanıt vermezse zaman aşımı mesajı
+- Yanıtsız kalan mesaj geçmişe yazılmaz, yazı kutusuna geri döner; hata giderilince Gönder'e basmak yeterli
+
 
 ## Öğrenci
 
