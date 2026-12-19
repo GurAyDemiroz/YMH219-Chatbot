@@ -27,16 +27,16 @@ Model olarak yerel Ollama seçildi: ücretsiz, API anahtarı gerektirmiyor ve me
 
 ## Proje Yapısı
 
-- `ChatServisi.cs`: Ollama'ya istek atan ve cevabı okuyan sınıf (`MesajGonderAsync`, `ModelleriGetirAsync`)
+- `ChatServisi.cs`: Ollama'ya istek atan ve cevabı okuyan sınıf (`MesajGonderAsync`, `ModelleriGetirAsync`), konuşma geçmişi de burada (`Temizle`, `Kaydet`, `Ac`)
 - `Mesaj.cs`: konuşmadaki bir mesaj (rol ve içerik)
 - `OllamaIstek.cs`, `OllamaCevap.cs`, `OllamaModelListesi.cs`: API'ye giden ve API'den gelen JSON'un C# karşılığı
 - `BotRolu.cs`: botun rolü ve o rolün sistem talimatı
 - `ChatHatasi.cs`: kullanıcıya gösterilecek hata mesajını taşıyan istisna sınıfı
-- `Form1.cs`: form olayları
+- `Form1.cs`: form olayları (gönder, model ve rol seçimi, temizle, aç, kaydet)
 
 ## Özellikler
 
-Geliştirme devam ediyor. Föydeki asgari gereksinimler:
+Föydeki asgari gereksinimler:
 
 - [x] Kullanıcı mesaj yazıp gönderebilecek, botun yanıtı arayüzde görünecek
 - [x] Konuşma geçmişi tutulacak, bot önceki mesajların bağlamını koruyacak
@@ -50,7 +50,10 @@ Ayrıntılar:
 - Konuşma geçmişi `List<Mesaj>` içinde tutulur ve her istekte modele yeniden gönderilir, bot önceki mesajları bu sayede hatırlar
 - Model listesi Ollama'dan okunur (`/api/tags`), bilgisayarda yüklü modellerden biri seçilebilir
 - Üç hazır rol var: Genel asistan, Ders asistanı, İngilizce öğretmeni. Seçilen rolün talimatı isteğe `system` mesajı olarak eklenir
+- Temizle düğmesi onay sorup konuşmayı siler, bot önceki mesajları unutur
+- Kaydet düğmesi konuşmayı JSON dosyasına yazar; Aç düğmesi dosyayı geri yükler ve konuşma kaldığı yerden devam eder
 - Yanıt beklenirken
+
 
  Gönder düğmesi kapanır, alt çubukta "Bot yazıyor..." yazar, pencere donmaz
 - Hatalar `ChatHatasi` sınıfıyla forma taşınır ve mesaj kutusunda gösterilir, uygulama kapanmaz:

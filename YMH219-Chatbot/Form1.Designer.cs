@@ -38,6 +38,9 @@ partial class Form1
         btnYenile = new Button();
         lblRol = new Label();
         cmbRol = new ComboBox();
+        btnTemizle = new Button();
+        btnAc = new Button();
+        btnKaydet = new Button();
         statusStrip1.SuspendLayout();
         SuspendLayout();
         //
@@ -49,7 +52,7 @@ partial class Form1
         rtbSohbet.Name = "rtbSohbet";
         rtbSohbet.ReadOnly = true;
         rtbSohbet.Size = new Size(836, 420);
-        rtbSohbet.TabIndex = 7;
+        rtbSohbet.TabIndex = 8;
         rtbSohbet.TabStop = false;
         rtbSohbet.Text = "";
         //
@@ -80,7 +83,7 @@ partial class Form1
         statusStrip1.Name = "statusStrip1";
         statusStrip1.Size = new Size(860, 26);
         statusStrip1.SizingGrip = false;
-        statusStrip1.TabIndex = 8;
+        statusStrip1.TabIndex = 9;
         statusStrip1.Text = "statusStrip1";
         //
         // lblDurum
@@ -95,7 +98,7 @@ partial class Form1
         lblModel.Location = new Point(12, 16);
         lblModel.Name = "lblModel";
         lblModel.Size = new Size(55, 20);
-        lblModel.TabIndex = 9;
+        lblModel.TabIndex = 10;
         lblModel.Text = "Model:";
         //
         // cmbModel
@@ -123,7 +126,7 @@ partial class Form1
         lblRol.Location = new Point(360, 16);
         lblRol.Name = "lblRol";
         lblRol.Size = new Size(34, 20);
-        lblRol.TabIndex = 10;
+        lblRol.TabIndex = 11;
         lblRol.Text = "Rol:";
         //
         // cmbRol
@@ -135,6 +138,36 @@ partial class Form1
         cmbRol.TabIndex = 4;
         cmbRol.SelectedIndexChanged += cmbRol_SelectedIndexChanged;
         //
+        // btnTemizle
+        //
+        btnTemizle.Location = new Point(584, 11);
+        btnTemizle.Name = "btnTemizle";
+        btnTemizle.Size = new Size(84, 30);
+        btnTemizle.TabIndex = 5;
+        btnTemizle.Text = "Temizle";
+        btnTemizle.UseVisualStyleBackColor = true;
+        btnTemizle.Click += btnTemizle_Click;
+        //
+        // btnAc
+        //
+        btnAc.Location = new Point(674, 11);
+        btnAc.Name = "btnAc";
+        btnAc.Size = new Size(84, 30);
+        btnAc.TabIndex = 6;
+        btnAc.Text = "Aç...";
+        btnAc.UseVisualStyleBackColor = true;
+        btnAc.Click += btnAc_Click;
+        //
+        // btnKaydet
+        //
+        btnKaydet.Location = new Point(764, 11);
+        btnKaydet.Name = "btnKaydet";
+        btnKaydet.Size = new Size(84, 30);
+        btnKaydet.TabIndex = 7;
+        btnKaydet.Text = "Kaydet...";
+        btnKaydet.UseVisualStyleBackColor = true;
+        btnKaydet.Click += btnKaydet_Click;
+        //
         // Form1
         //
         AcceptButton = btnGonder;
@@ -145,6 +178,9 @@ partial class Form1
         Controls.Add(btnGonder);
         Controls.Add(txtMesaj);
         Controls.Add(rtbSohbet);
+        Controls.Add(btnKaydet);
+        Controls.Add(btnAc);
+        Controls.Add(btnTemizle);
         Controls.Add(cmbRol);
         Controls.Add(lblRol);
         Controls.Add(btnYenile);
@@ -174,4 +210,7 @@ partial class Form1
     private Button btnYenile;
     private Label lblRol;
     private ComboBox cmbRol;
+    private Button btnTemizle;
+    private Button btnAc;
+    private Button btnKaydet;
 }

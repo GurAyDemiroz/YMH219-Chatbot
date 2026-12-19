@@ -124,13 +124,16 @@ public partial class Form1 : Form
         }
     }
 
-    // Yanıt beklenirken ikinci mesaj gönderilmesin, model ve rol değişmesin
+    // Yanıt beklenirken ikinci mesaj gönderilmesin, konuşma değiştirilmesin
     private void Mesgul(bool mesgul)
     {
         btnGonder.Enabled = !mesgul;
         btnYenile.Enabled = !mesgul;
         cmbModel.Enabled = !mesgul;
         cmbRol.Enabled = !mesgul;
+        btnTemizle.Enabled = !mesgul;
+        btnAc.Enabled = !mesgul;
+        btnKaydet.Enabled = !mesgul;
     }
 
     private void YanitAlinamadi(string metin, string hata)
@@ -174,5 +177,73 @@ public partial class Form1 : Form
         rtbSohbet.SelectionFont = rtbSohbet.Font;
         rtbSohbet.AppendText(metin + Environment.NewLine + Environment.NewLine);
         rtbSohbet.ScrollToCaret();
+    }
+
+    private void btnTemizle_Click(object sender, EventArgs e)
+    {
+        if (servis.Gecmis.Count == 0)
+        {
+            return;
+        }
+        DialogResult cevap = MessageBox.Show("Konuşma silinsin mi? Bot önceki mesajları unutacak.", "Sohbeti temizle",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (cevap == DialogResult.Yes)
+        {
+            servis.Temizle();
+            SohbetiGoster();
+            lblDurum.Text = "Sohbet temizlendi";
+            txtMesaj.Focus();
+        }
+    }
+
+    private void btnKaydet_Click(object sender, EventArgs e)
+    {
+        if (servis.Gecmis.Count == 0)
+        {
+            MessageBox.Show("Kaydedilecek mesaj yok.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        SaveFileDialog dialog = new SaveFileDialog();
+        dialog.Filter = "Sohbet dosyası (*.json)|*.json";
+        dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        dialog.FileName = "sohbet-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".json";
+        if (dialog.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            servis.Kaydet(dialog.FileName);
+            lblDurum.Text = servis.Gecmis.Count + " mesaj kaydedildi: " + Path.GetFileName(dialog.FileName);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Dosya kaydedilemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnAc_Click(object sender, EventArgs e)
+    {
+        OpenFileDialog dialog = new OpenFileDialog();
+        dialog.Filter = "Sohbet dosyası (*.json)|*.json";
+        dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (dialog.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            servis.Ac(dialog.FileName);
+            SohbetiGoster();
+            lblDurum.Text = servis.Gecmis.Count + " mesaj açıldı, konuşmaya kaldığınız yerden devam edebilirsiniz";
+            txtMesaj.Focus();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Dosya açılamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }

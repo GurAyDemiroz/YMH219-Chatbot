@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace YMH219_Chatbot;
@@ -85,6 +86,48 @@ public class ChatServisi
         gecmis.Add(soru);
         gecmis.Add(botMesaji);
         return botMesaji.Icerik;
+    }
+
+    public void Temizle()
+    {
+        gecmis.Clear();
+    }
+
+    public void Kaydet(string dosyaYolu)
+    {
+        JsonSerializerOptions ayarlar = new JsonSerializerOptions();
+        ayarlar.WriteIndented = true;
+        // Türkçe harfler \u0131 gibi kodlarla değil, olduğu gibi yazılsın
+        ayarlar.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+
+        File.WriteAllText(dosyaYolu, JsonSerializer.Serialize(gecmis, ayarlar));
+    }
+
+    public void Ac(string dosyaYolu)
+    {
+        List<Mesaj>? mesajlar;
+        try
+        {
+            mesajlar = JsonSerializer.Deserialize<List<Mesaj>>(File.ReadAllText(dosyaYolu));
+        }
+        catch (JsonException)
+        {
+            throw new ChatHatasi("Bu dosya bir sohbet dosyası değil.");
+        }
+
+        if (mesajlar == null || mesajlar.Count == 0)
+        {
+            throw new ChatHatasi("Dosyada mesaj yok.");
+        }
+        // Başka bir JSON dosyası seçilirse eldeki konuşma bozulmasın
+        foreach (Mesaj mesaj in mesajlar)
+        {
+            if (mesaj == null || mesaj.Icerik == null || (mesaj.Rol != "user" && mesaj.Rol != "assistant"))
+            {
+                throw new ChatHatasi("Bu dosya bir sohbet dosyası değil.");
+            }
+        }
+        gecmis = mesajlar;
     }
 
     private async Task<OllamaCevap> IstekGonderAsync(OllamaIstek istek)
